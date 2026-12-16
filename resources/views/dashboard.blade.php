@@ -13,11 +13,11 @@
             </h1>
             <p class="mt-1.5 text-sm text-slate-600 leading-relaxed">
                 @if ($user->hasRole('Super Admin'))
-                    Kelola akun pengguna, tetapkan peran akses (Super Admin, Manajer, Staf Gudang, Auditor), dan pantau aktivitas sistem.
+                    Kelola akun pengguna, tetapkan peran akses, data master inventori, dan pantau aktivitas audit sistem.
                 @elseif ($user->hasRole('Manajer'))
-                    Pantau persetujuan transaksi barang keluar, hasil stock opname, dan aktivitas audit operasional gudang.
+                    Pantau data master barang, persetujuan transaksi barang keluar, hasil stock opname, dan audit operasional gudang.
                 @elseif ($user->hasRole('Staf Gudang'))
-                    Kelola data master, pencatatan barang masuk dan keluar, mutasi stok, serta input perhitungan fisik opname.
+                    Kelola master data barang, kategori, satuan, supplier, dan lokasi gudang sebagai fondasi transaksi harian.
                 @elseif ($user->hasRole('Auditor'))
                     Tinjau ringkasan inventori, laporan persediaan, dan jejak audit secara hanya-baca tanpa mengubah data.
                 @else
@@ -27,59 +27,63 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-3 shrink-0">
-            @role('Super Admin')
+            @can('items.create')
                 <a
-                    href="{{ route('users.create') }}"
+                    href="{{ route('items.create') }}"
                     class="inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 bg-blue-700 hover:bg-blue-800 text-white text-sm font-medium rounded-md transition-colors duration-150"
                 >
-                    Tambah Pengguna
+                    Tambah Barang
                 </a>
+            @endcan
+            @can('items.view')
+                <a
+                    href="{{ route('items.index') }}"
+                    class="inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-sm font-medium rounded-md transition-colors duration-150"
+                >
+                    Lihat Master Barang
+                </a>
+            @endcan
+            @role('Super Admin')
                 <a
                     href="{{ route('users.index') }}"
                     class="inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-sm font-medium rounded-md transition-colors duration-150"
                 >
                     Kelola User & Role
                 </a>
-            @else
-                <a
-                    href="{{ route('profile.edit') }}"
-                    class="inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 bg-blue-700 hover:bg-blue-800 text-white text-sm font-medium rounded-md transition-colors duration-150"
-                >
-                    Pengaturan Profil
-                </a>
             @endrole
         </div>
     </section>
 
-    {{-- Live Database Metrics (Real Counts Only, Zero Fabricated Deltas) --}}
+    {{-- Live Database Metrics (Real Counts Only) --}}
     <section aria-labelledby="ringkasan-data-heading" class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <h2 id="ringkasan-data-heading" class="sr-only">Ringkasan Data Sistem</h2>
 
         @if ($user->hasRole('Super Admin'))
             <div class="bg-white border border-slate-200 rounded-lg p-5">
-                <p class="text-sm font-medium text-slate-600">Pengguna Aktif</p>
+                <p class="text-sm font-medium text-slate-600">Master Barang & Stok Minimum</p>
+                <p class="mt-2 text-2xl font-semibold text-slate-900 font-mono tabular-nums">
+                    {{ number_format($stats['total_items']) }}
+                    <span class="text-sm font-normal text-slate-600 font-sans">barang aktif</span>
+                </p>
+                <p class="mt-2 text-xs text-slate-600">{{ number_format($stats['low_stock_items']) }} barang berstatus kritis/habis &bull; {{ number_format($stats['total_categories']) }} kategori.</p>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-lg p-5">
+                <p class="text-sm font-medium text-slate-600">Jaringan Gudang & Supplier</p>
+                <p class="mt-2 text-2xl font-semibold text-slate-900 font-mono tabular-nums">
+                    {{ number_format($stats['total_warehouses']) }}
+                    <span class="text-sm font-normal text-slate-600 font-sans">gudang &bull; {{ number_format($stats['total_locations']) }} lokasi</span>
+                </p>
+                <p class="mt-2 text-xs text-slate-600">{{ number_format($stats['total_suppliers']) }} supplier aktif &bull; {{ number_format($stats['total_units']) }} satuan.</p>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-lg p-5">
+                <p class="text-sm font-medium text-slate-600">Pengguna & Peran RBAC</p>
                 <p class="mt-2 text-2xl font-semibold text-slate-900 font-mono tabular-nums">
                     {{ number_format($stats['active_users']) }}
-                    <span class="text-sm font-normal text-slate-600 font-sans">/ {{ number_format($stats['total_users']) }} terdaftar</span>
+                    <span class="text-sm font-normal text-slate-600 font-sans">/ {{ number_format($stats['total_users']) }} user aktif</span>
                 </p>
-                <p class="mt-2 text-xs text-slate-600">Diambil langsung dari tabel pengguna PostgreSQL.</p>
-            </div>
-
-            <div class="bg-white border border-slate-200 rounded-lg p-5">
-                <p class="text-sm font-medium text-slate-600">Peran RBAC Tersedia</p>
-                <p class="mt-2 text-2xl font-semibold text-slate-900 font-mono tabular-nums">
-                    {{ number_format($stats['total_roles']) }}
-                </p>
-                <p class="mt-2 text-xs text-slate-600">Super Admin, Manajer, Staf Gudang, Auditor.</p>
-            </div>
-
-            <div class="bg-white border border-slate-200 rounded-lg p-5">
-                <p class="text-sm font-medium text-slate-600">Kesiapan Master Data</p>
-                <p class="mt-2 text-2xl font-semibold text-slate-900 font-mono tabular-nums">
-                    {{ number_format($stats['total_units']) }}
-                    <span class="text-sm font-normal text-slate-600 font-sans">satuan standar</span>
-                </p>
-                <p class="mt-2 text-xs text-slate-600">{{ number_format($stats['total_items']) }} barang aktif &bull; {{ number_format($stats['total_warehouses']) }} gudang aktif.</p>
+                <p class="mt-2 text-xs text-slate-600">{{ number_format($stats['total_roles']) }} peran terdaftar (Super Admin, Manajer, Staf Gudang, Auditor).</p>
             </div>
         @else
             <div class="bg-white border border-slate-200 rounded-lg p-5">
@@ -87,23 +91,24 @@
                 <p class="mt-2 text-2xl font-semibold text-slate-900 font-mono tabular-nums">
                     {{ number_format($stats['total_items']) }}
                 </p>
-                <p class="mt-2 text-xs text-slate-600">{{ number_format($stats['total_warehouses']) }} gudang &bull; {{ number_format($stats['total_units']) }} satuan aktif.</p>
+                <p class="mt-2 text-xs text-slate-600">{{ number_format($stats['low_stock_items']) }} kritis/habis &bull; {{ number_format($stats['total_categories']) }} kategori &bull; {{ number_format($stats['total_units']) }} satuan.</p>
             </div>
 
             <div class="bg-white border border-slate-200 rounded-lg p-5">
-                <p class="text-sm font-medium text-slate-600">Permintaan Keluar Menunggu</p>
+                <p class="text-sm font-medium text-slate-600">Gudang, Lokasi & Supplier</p>
                 <p class="mt-2 text-2xl font-semibold text-slate-900 font-mono tabular-nums">
-                    {{ number_format($stats['pending_outbound_count']) }}
+                    {{ number_format($stats['total_warehouses']) }}
+                    <span class="text-sm font-normal text-slate-600 font-sans">gudang &bull; {{ number_format($stats['total_locations']) }} rak</span>
                 </p>
-                <p class="mt-2 text-xs text-slate-600">Dokumen berstatus menunggu persetujuan Manajer.</p>
+                <p class="mt-2 text-xs text-slate-600">{{ number_format($stats['total_suppliers']) }} supplier aktif terdaftar.</p>
             </div>
 
             <div class="bg-white border border-slate-200 rounded-lg p-5">
-                <p class="text-sm font-medium text-slate-600">Opname Menunggu Persetujuan</p>
+                <p class="text-sm font-medium text-slate-600">Antrean Persetujuan</p>
                 <p class="mt-2 text-2xl font-semibold text-slate-900 font-mono tabular-nums">
-                    {{ number_format($stats['opname_submitted_count']) }}
+                    {{ number_format($stats['pending_outbound_count'] + $stats['opname_submitted_count']) }}
                 </p>
-                <p class="mt-2 text-xs text-slate-600">Total transaksi masuk tercatat: {{ number_format($stats['inbound_count']) }}.</p>
+                <p class="mt-2 text-xs text-slate-600">{{ number_format($stats['pending_outbound_count']) }} barang keluar &bull; {{ number_format($stats['opname_submitted_count']) }} opname.</p>
             </div>
         @endif
     </section>
@@ -169,7 +174,7 @@
 
                 @if ($recentAuditLogs->isEmpty())
                     <div class="p-6 text-sm text-slate-600">
-                        Belum ada catatan aktivitas yang direkam. Aktivitas login, perubahan user, dan perubahan hak akses akan muncul di sini.
+                        Belum ada catatan aktivitas yang direkam. Aktivitas login, master data, dan perubahan hak akses akan muncul di sini.
                     </div>
                 @else
                     <ul class="divide-y divide-slate-200">
@@ -237,9 +242,9 @@
         </section>
     @else
         <section class="bg-white border border-slate-200 rounded-lg p-6">
-            <h2 class="text-base font-semibold text-slate-900">Status Operasional Gudang</h2>
+            <h2 class="text-base font-semibold text-slate-900">Akses Cepat Data Master</h2>
             <p class="mt-1.5 text-sm text-slate-600">
-                Belum ada transaksi barang masuk, barang keluar, atau sesi stock opname yang tercatat di database. Modul pencatatan inventori pada tahap berikutnya akan langsung terhubung ke ringkasan ini.
+                Kelola Kategori Barang, Satuan, Supplier, Gudang/Lokasi, dan Master Data Barang melalui menu Data Master di sidebar kiri.
             </p>
         </section>
     @endif
