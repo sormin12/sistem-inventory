@@ -17,7 +17,7 @@
                 @elseif ($user->hasRole('Manajer'))
                     Pantau data master barang, persetujuan transaksi barang keluar, hasil stock opname, dan audit operasional gudang.
                 @elseif ($user->hasRole('Staf Gudang'))
-                    Kelola master data barang, kategori, satuan, supplier, dan lokasi gudang sebagai fondasi transaksi harian.
+                    Kelola master data barang serta catat transaksi barang masuk, barang keluar, transfer stok, dan stock opname harian.
                 @elseif ($user->hasRole('Auditor'))
                     Tinjau ringkasan inventori, laporan persediaan, dan jejak audit secara hanya-baca tanpa mengubah data.
                 @else
@@ -27,10 +27,26 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-3 shrink-0">
+            @can('inbound.create')
+                <a
+                    href="{{ route('inbound.create') }}"
+                    class="inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 bg-blue-700 hover:bg-blue-800 text-white text-sm font-medium rounded-md transition-colors duration-150"
+                >
+                    Catat Barang Masuk
+                </a>
+            @endcan
+            @can('outbound.create')
+                <a
+                    href="{{ route('outbound.create') }}"
+                    class="inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-sm font-medium rounded-md transition-colors duration-150"
+                >
+                    Ajukan Barang Keluar
+                </a>
+            @endcan
             @can('items.create')
                 <a
                     href="{{ route('items.create') }}"
-                    class="inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 bg-blue-700 hover:bg-blue-800 text-white text-sm font-medium rounded-md transition-colors duration-150"
+                    class="inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-sm font-medium rounded-md transition-colors duration-150"
                 >
                     Tambah Barang
                 </a>
@@ -242,10 +258,17 @@
         </section>
     @else
         <section class="bg-white border border-slate-200 rounded-lg p-6">
-            <h2 class="text-base font-semibold text-slate-900">Akses Cepat Data Master</h2>
+            <h2 class="text-base font-semibold text-slate-900">Akses Cepat Operasional Gudang</h2>
             <p class="mt-1.5 text-sm text-slate-600">
-                Kelola Kategori Barang, Satuan, Supplier, Gudang/Lokasi, dan Master Data Barang melalui menu Data Master di sidebar kiri.
+                Catat penerimaan barang masuk, ajukan permintaan barang keluar, transfer stok antar gudang, serta lakukan stock opname dan pantau kartu stok melalui menu sidebar kiri.
             </p>
+            <div class="mt-4 flex flex-wrap gap-2">
+                <a href="{{ route('inbound.index') }}" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 bg-white border border-slate-300 rounded-md text-sm font-medium text-slate-800 hover:bg-slate-50">Barang Masuk</a>
+                <a href="{{ route('outbound.index') }}" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 bg-white border border-slate-300 rounded-md text-sm font-medium text-slate-800 hover:bg-slate-50">Barang Keluar</a>
+                <a href="{{ route('transfers.index') }}" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 bg-white border border-slate-300 rounded-md text-sm font-medium text-slate-800 hover:bg-slate-50">Transfer Stok</a>
+                <a href="{{ route('stock-ledgers.index') }}" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 bg-white border border-slate-300 rounded-md text-sm font-medium text-slate-800 hover:bg-slate-50">Kartu Stok</a>
+                <a href="{{ route('stock-opnames.index') }}" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 bg-white border border-slate-300 rounded-md text-sm font-medium text-slate-800 hover:bg-slate-50">Stock Opname</a>
+            </div>
         </section>
     @endif
 </x-app-layout>

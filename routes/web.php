@@ -2,10 +2,15 @@
 
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\InboundTransactionController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\LocationController;
+use App\Http\Controllers\OutboundTransactionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\StockLedgerController;
+use App\Http\Controllers\StockOpnameController;
+use App\Http\Controllers\StockTransferController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\UnitController;
 use App\Http\Controllers\UserController;
@@ -24,6 +29,105 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // Transaksi: Barang Masuk (Stock In)
+    Route::get('/inbound', [InboundTransactionController::class, 'index'])
+        ->middleware('permission:inbound.view')
+        ->name('inbound.index');
+    Route::get('/inbound/create', [InboundTransactionController::class, 'create'])
+        ->middleware('permission:inbound.create')
+        ->name('inbound.create');
+    Route::post('/inbound', [InboundTransactionController::class, 'store'])
+        ->middleware('permission:inbound.create')
+        ->name('inbound.store');
+    Route::get('/inbound/{inbound}', [InboundTransactionController::class, 'show'])
+        ->middleware('permission:inbound.view')
+        ->name('inbound.show');
+    Route::get('/inbound/{inbound}/edit', [InboundTransactionController::class, 'edit'])
+        ->middleware('permission:inbound.update')
+        ->name('inbound.edit');
+    Route::put('/inbound/{inbound}', [InboundTransactionController::class, 'update'])
+        ->middleware('permission:inbound.update')
+        ->name('inbound.update');
+    Route::post('/inbound/{inbound}/finalize', [InboundTransactionController::class, 'finalize'])
+        ->middleware('permission:inbound.finalize')
+        ->name('inbound.finalize');
+    Route::post('/inbound/{inbound}/reverse', [InboundTransactionController::class, 'reverse'])
+        ->middleware('permission:inbound.reverse')
+        ->name('inbound.reverse');
+    Route::delete('/inbound/{inbound}', [InboundTransactionController::class, 'destroy'])
+        ->middleware('permission:inbound.update')
+        ->name('inbound.destroy');
+
+    // Transaksi: Barang Keluar (Stock Out)
+    Route::get('/outbound', [OutboundTransactionController::class, 'index'])
+        ->middleware('permission:outbound.view')
+        ->name('outbound.index');
+    Route::get('/outbound/create', [OutboundTransactionController::class, 'create'])
+        ->middleware('permission:outbound.create')
+        ->name('outbound.create');
+    Route::post('/outbound', [OutboundTransactionController::class, 'store'])
+        ->middleware('permission:outbound.create')
+        ->name('outbound.store');
+    Route::get('/outbound/{outbound}', [OutboundTransactionController::class, 'show'])
+        ->middleware('permission:outbound.view')
+        ->name('outbound.show');
+    Route::post('/outbound/{outbound}/approve', [OutboundTransactionController::class, 'approve'])
+        ->middleware('permission:outbound.approve')
+        ->name('outbound.approve');
+    Route::post('/outbound/{outbound}/reject', [OutboundTransactionController::class, 'reject'])
+        ->middleware('permission:outbound.approve')
+        ->name('outbound.reject');
+    Route::post('/outbound/{outbound}/process', [OutboundTransactionController::class, 'process'])
+        ->middleware('permission:outbound.process')
+        ->name('outbound.process');
+    Route::delete('/outbound/{outbound}', [OutboundTransactionController::class, 'destroy'])
+        ->middleware('permission:outbound.update')
+        ->name('outbound.destroy');
+
+    // Transaksi: Transfer Stok Antar Gudang & Kartu Stok
+    Route::get('/transfers', [StockTransferController::class, 'index'])
+        ->middleware('permission:stocks.view')
+        ->name('transfers.index');
+    Route::get('/transfers/create', [StockTransferController::class, 'create'])
+        ->middleware('permission:stocks.transfer')
+        ->name('transfers.create');
+    Route::post('/transfers', [StockTransferController::class, 'store'])
+        ->middleware('permission:stocks.transfer')
+        ->name('transfers.store');
+    Route::get('/transfers/{transfer}', [StockTransferController::class, 'show'])
+        ->middleware('permission:stocks.view')
+        ->name('transfers.show');
+
+    Route::get('/stock-ledgers', [StockLedgerController::class, 'index'])
+        ->middleware('permission:stocks.view')
+        ->name('stock-ledgers.index');
+
+    // Transaksi: Stock Opname (Penyesuaian Stok)
+    Route::get('/stock-opnames', [StockOpnameController::class, 'index'])
+        ->middleware('permission:stock_opnames.view')
+        ->name('stock-opnames.index');
+    Route::get('/stock-opnames/create', [StockOpnameController::class, 'create'])
+        ->middleware('permission:stock_opnames.create')
+        ->name('stock-opnames.create');
+    Route::post('/stock-opnames', [StockOpnameController::class, 'store'])
+        ->middleware('permission:stock_opnames.create')
+        ->name('stock-opnames.store');
+    Route::get('/stock-opnames/{stockOpname}', [StockOpnameController::class, 'show'])
+        ->middleware('permission:stock_opnames.view')
+        ->name('stock-opnames.show');
+    Route::put('/stock-opnames/{stockOpname}', [StockOpnameController::class, 'update'])
+        ->middleware('permission:stock_opnames.update')
+        ->name('stock-opnames.update');
+    Route::post('/stock-opnames/{stockOpname}/submit', [StockOpnameController::class, 'submit'])
+        ->middleware('permission:stock_opnames.submit')
+        ->name('stock-opnames.submit');
+    Route::post('/stock-opnames/{stockOpname}/approve', [StockOpnameController::class, 'approve'])
+        ->middleware('permission:stock_opnames.approve')
+        ->name('stock-opnames.approve');
+    Route::delete('/stock-opnames/{stockOpname}', [StockOpnameController::class, 'destroy'])
+        ->middleware('permission:stock_opnames.update')
+        ->name('stock-opnames.destroy');
 
     // Master Data: Kategori Barang
     Route::get('/categories', [CategoryController::class, 'index'])
