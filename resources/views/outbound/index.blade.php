@@ -64,7 +64,7 @@
                     class="mt-1.5 min-h-[44px] w-full rounded-md border-slate-300 bg-white text-sm text-slate-900 focus:border-blue-700 focus:ring-blue-700"
                 >
                     <option value="">Semua Status</option>
-                    <option value="pending" @selected($statusFilter === 'pending')>Pending Approval</option>
+                    <option value="pending" @selected($statusFilter === 'pending')>Menunggu Persetujuan</option>
                     <option value="approved" @selected($statusFilter === 'approved')>Disetujui</option>
                     <option value="partial" @selected($statusFilter === 'partial')>Diproses Sebagian</option>
                     <option value="completed" @selected($statusFilter === 'completed')>Selesai</option>
@@ -134,7 +134,7 @@
                                     'partial' => 'Sebagian',
                                     'completed' => 'Selesai',
                                     'rejected' => 'Ditolak',
-                                    default => 'Pending',
+                                    default => 'Menunggu',
                                 };
                             @endphp
                             <tr class="hover:bg-slate-50/60">
@@ -185,7 +185,7 @@
                             'partial' => 'Sebagian',
                             'completed' => 'Selesai',
                             'rejected' => 'Ditolak',
-                            default => 'Pending',
+                            default => 'Menunggu',
                         };
                     @endphp
                     <div class="p-4 space-y-3">

@@ -27,4 +27,16 @@ class UpdateRolePermissionsRequest extends FormRequest
             'permissions.*' => ['string', 'exists:permissions,name'],
         ];
     }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'description.max' => 'Deskripsi peran maksimal 255 karakter.',
+            'permissions.array' => 'Format daftar izin akses tidak valid.',
+            'permissions.*.exists' => 'Terdapat izin akses yang tidak dikenali sistem.',
+        ];
+    }
 }

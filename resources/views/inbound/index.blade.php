@@ -145,7 +145,7 @@
                                 };
                                 $statusLabel = match ($trx->status) {
                                     'final' => 'Final',
-                                    'reversed' => 'Reversed',
+                                    'reversed' => 'Dibatalkan',
                                     default => 'Draft',
                                 };
                             @endphp
@@ -212,7 +212,7 @@
                         };
                         $statusLabel = match ($trx->status) {
                             'final' => 'Final',
-                            'reversed' => 'Reversed',
+                            'reversed' => 'Dibatalkan',
                             default => 'Draft',
                         };
                     @endphp

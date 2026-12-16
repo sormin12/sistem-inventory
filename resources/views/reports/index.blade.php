@@ -150,7 +150,7 @@
                     <x-input-label for="status" value="Status Dokumen" />
                     <select id="status" name="status" class="mt-1.5 min-h-[44px] w-full rounded-md border-slate-300 bg-white text-sm text-slate-900 focus:border-blue-700 focus:ring-blue-700">
                         <option value="">Semua Status</option>
-                        <option value="pending" @selected($filters['status'] === 'pending')>Pending</option>
+                        <option value="pending" @selected($filters['status'] === 'pending')>Menunggu Persetujuan</option>
                         <option value="approved" @selected($filters['status'] === 'approved')>Disetujui</option>
                         <option value="partial" @selected($filters['status'] === 'partial')>Sebagian</option>
                         <option value="completed" @selected($filters['status'] === 'completed')>Selesai</option>
