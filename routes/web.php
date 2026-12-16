@@ -7,6 +7,7 @@ use App\Http\Controllers\ItemController;
 use App\Http\Controllers\LocationController;
 use App\Http\Controllers\OutboundTransactionController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\StockLedgerController;
 use App\Http\Controllers\StockOpnameController;
@@ -102,6 +103,14 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/stock-ledgers', [StockLedgerController::class, 'index'])
         ->middleware('permission:stocks.view')
         ->name('stock-ledgers.index');
+
+    // Laporan Inventori & Ekspor
+    Route::get('/reports', [ReportController::class, 'index'])
+        ->middleware('permission:reports.view')
+        ->name('reports.index');
+    Route::get('/reports/export', [ReportController::class, 'export'])
+        ->middleware('permission:reports.export')
+        ->name('reports.export');
 
     // Transaksi: Stock Opname (Penyesuaian Stok)
     Route::get('/stock-opnames', [StockOpnameController::class, 'index'])

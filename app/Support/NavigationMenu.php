@@ -118,11 +118,11 @@ class NavigationMenu
                 'items' => [
                     [
                         'label' => 'Laporan Inventori',
-                        'route' => null,
-                        'active' => false,
+                        'route' => 'reports.index',
+                        'active' => request()->routeIs('reports.*'),
                         'icon' => 'reports',
                         'permission' => 'reports.view',
-                        'available' => false,
+                        'available' => true,
                     ],
                     [
                         'label' => 'Audit Log',
